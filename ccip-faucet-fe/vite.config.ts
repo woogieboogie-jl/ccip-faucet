@@ -44,8 +44,11 @@ export default defineConfig(({ mode }) => {
       ) && !key.startsWith('VITE_') && !key.includes('PRIVATE_KEY') && !key.includes('SECRET')
     }
     
-    // Get all environment variables from .env file that should be exposed
-    const exposeAsVite = Object.keys(env).filter(shouldExposeToFrontend)
+    // Get all environment variables from .env file AND process.env
+    // Vercel injects env vars into process.env (no .env file on disk),
+    // so we must scan both sources to find vars to expose
+    const allEnvKeys = new Set([...Object.keys(env), ...Object.keys(process.env).filter(shouldExposeToFrontend)])
+    const exposeAsVite = [...allEnvKeys].filter(shouldExposeToFrontend)
     
     console.log('🎯 Found environment variables to expose:', exposeAsVite)
     
